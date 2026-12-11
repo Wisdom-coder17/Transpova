@@ -1,0 +1,11 @@
+{
+  "name": "transova-server",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "json-server --watch db.json --port 3002 --host localhost"
+  },
+  "dependencies": {
+    "json-server": "^0.17.4"
+  }
+}

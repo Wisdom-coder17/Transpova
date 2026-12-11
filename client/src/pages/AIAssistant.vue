@@ -1,0 +1,30 @@
+<template>
+ <section class="ai-page">
+  <div class="ai-shell">
+   <header class="ai-top"><div class="ai-brand"><div class="ai-orb">✦</div><div><span class="eyebrow">TRANSOVA INTELLIGENCE</span><h1>Journey assistant</h1><p>Your smart companion for getting around Nigeria.</p></div></div><button class="clear-btn" @click="store.clearChat" :disabled="!store.messages.length">Clear chat</button></header>
+   <div class="ai-capabilities"><span>✦ Live fleet catalogue</span><span>₦ Fare estimates</span><span>⌖ Route guidance</span><span>◉ Driver discovery</span></div>
+   <div class="chat-window" ref="chatBody">
+    <div v-if="!store.messages.length" class="welcome">
+     <div class="welcome-mark">✦</div><h2>Where are you heading?</h2><p>Ask me to compare vehicles, find sample drivers, estimate a fare or guide your booking.</p>
+     <div class="suggestions"><button v-for="s in suggestions" :key="s" @click="send(s)">{{s}} <span>↗</span></button></div>
+    </div>
+    <div v-for="msg in store.messages" :key="msg.id" :class="['message-row',`message-row--${msg.role}`]"><div v-if="msg.role==='assistant'" class="mini-orb">✦</div><div class="bubble">{{msg.content}}</div></div>
+    <div v-if="store.loading" class="message-row"><div class="mini-orb">✦</div><div class="bubble typing"><i></i><i></i><i></i></div></div>
+   </div>
+   <form class="composer" @submit.prevent="send(input)"><input v-model="input" placeholder="Ask about vehicles, routes, drivers or fares…" :disabled="store.loading"><button type="submit" :disabled="!input.trim()||store.loading">Send <span>↗</span></button></form>
+   <p class="ai-footnote">TRANSOVA AI uses the current demo catalogue. Driver profiles and fares are illustrative; it does not confirm real-world availability or process payments.</p>
+  </div>
+ </section>
+</template>
+<script setup>
+import{ref,nextTick,watch}from'vue'
+import{useAiStore}from'@/stores/aiStore.js'
+const store=useAiStore(),input=ref(''),chatBody=ref(null)
+const suggestions=['Find available drivers in Ikeja','Show me Uber-style cars','Estimate 15 km by keke','What is best for long-distance travel?','How do I book a journey?']
+async function send(value){const msg=String(value||'').trim();if(!msg)return;input.value='';await store.sendMessage(msg);await scrollBottom()}
+async function scrollBottom(){await nextTick();if(chatBody.value)chatBody.value.scrollTop=chatBody.value.scrollHeight}
+watch(()=>store.messages.length,scrollBottom)
+</script>
+<style scoped>
+.ai-page{max-width:1080px;margin:auto;padding:44px 22px 20px}.ai-shell{background:linear-gradient(145deg,#111d2b,#0c1521);border:1px solid #263448;border-radius:24px;overflow:hidden;box-shadow:0 25px 80px #0005}.ai-top{display:flex;align-items:center;justify-content:space-between;padding:25px 28px;border-bottom:1px solid #263448}.ai-brand{display:flex;align-items:center;gap:15px}.ai-orb,.mini-orb,.welcome-mark{display:grid;place-items:center;border-radius:15px;background:#16343c;color:#00f0ff;border:1px solid #22515b}.ai-orb{width:48px;height:48px;font-size:24px}.eyebrow{font-size:9px;letter-spacing:2px;color:#ccff00;font-weight:800}.ai-top h1{font:800 23px Manrope;margin:4px 0}.ai-top p{margin:0;color:#91a0b4;font-size:12px}.clear-btn{border:1px solid #34445a;color:#aebdca;background:#172333;border-radius:9px;padding:9px 12px;font-size:11px;cursor:pointer}.clear-btn:disabled{opacity:.4}.ai-capabilities{display:flex;gap:9px;flex-wrap:wrap;padding:14px 28px;border-bottom:1px solid #263448}.ai-capabilities span{font-size:10px;color:#aebdca;background:#172333;padding:7px 10px;border-radius:30px}.chat-window{height:470px;overflow-y:auto;padding:25px 28px;background:radial-gradient(ellipse at 50% 0,#142638 0%,#0b1420 62%);display:flex;flex-direction:column;gap:17px}.welcome{text-align:center;max-width:620px;margin:auto}.welcome-mark{width:55px;height:55px;margin:0 auto 15px;font-size:28px}.welcome h2{font:800 26px Manrope;margin:0 0 8px}.welcome p{font-size:13px;color:#91a0b4;line-height:1.6;max-width:480px;margin:0 auto 24px}.suggestions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px}.suggestions button{background:#152435;border:1px solid #2a4053;border-radius:30px;color:#c9d6e1;padding:10px 13px;font-size:11px;cursor:pointer}.suggestions button:hover{border-color:#00f0ff;color:#fff}.suggestions span{color:#ccff00;margin-left:5px}.message-row{display:flex;gap:10px;align-items:flex-start}.message-row--user{justify-content:flex-end}.mini-orb{width:28px;height:28px;flex:0 0 28px;border-radius:9px;font-size:14px}.bubble{white-space:pre-wrap;max-width:min(78%,650px);padding:13px 16px;border-radius:14px;background:#192738;color:#dce6ee;font-size:13px;line-height:1.65;border:1px solid #293c50}.message-row--user .bubble{background:#ccff00;color:#101711;border-color:#ccff00;border-radius:14px 14px 3px 14px;font-weight:600}.typing{display:flex;gap:5px;padding:17px}.typing i{width:6px;height:6px;border-radius:50%;background:#00f0ff;animation:pulse .9s infinite alternate}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}@keyframes pulse{to{opacity:.25;transform:translateY(-3px)}}.composer{display:flex;gap:10px;padding:17px 22px;background:#111b29;border-top:1px solid #263448}.composer input{flex:1;min-width:0;border:1px solid #304258;background:#0b1420;color:#edf3f8;padding:14px 16px;border-radius:12px;outline:none;font-size:12px}.composer input:focus{border-color:#00f0ff}.composer button{border:0;border-radius:11px;background:#ccff00;color:#0b111b;padding:0 19px;font-weight:800;font-size:12px;cursor:pointer}.composer button:disabled{opacity:.45;cursor:not-allowed}.composer button span{margin-left:8px}.ai-footnote{text-align:center;color:#738397;font-size:10px;line-height:1.5;margin:0;padding:12px 18px 17px}@media(max-width:600px){.ai-page{padding:25px 12px}.ai-top{padding:19px;align-items:flex-start}.ai-top h1{font-size:19px}.ai-capabilities{padding:12px 18px}.chat-window{height:520px;padding:20px 14px}.bubble{max-width:88%;font-size:12px}.composer{padding:12px}.composer button{padding:0 13px}.welcome h2{font-size:22px}}
+</style>

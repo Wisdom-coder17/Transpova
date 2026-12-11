@@ -1,0 +1,4 @@
+
+# Local API credentials
+client/.env.local
+client/.env.*.local
